@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOCLIP — Backrooms</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- ============ HUD caméscope ============ -->
+  <div id="hud" class="hidden">
+    <div id="rec"><span class="dot">●</span> REC</div>
+    <div id="clock">00:00:00</div>
+    <div id="level-tag"></div>
+    <div id="crosshair"></div>
+    <div id="prompt"></div>
+    <div id="messages"></div>
+    <div id="bars">
+      <div class="bar" id="bar-sanity" title="Santé mentale"><span>ESPRIT</span><div><i></i></div></div>
+      <div class="bar" id="bar-stamina" title="Endurance"><span>SOUFFLE</span><div><i></i></div></div>
+    </div>
+    <div id="inventory">
+      <div id="battery" title="Lampe torche (F)"><span class="bat"><i></i></span><b id="battery-pct">100%</b></div>
+      <div id="water" title="Eau d'amande (R pour boire)">💧 <b id="water-count">0</b></div>
+    </div>
+  </div>
+
+  <!-- ============ Écrans ============ -->
+  <div id="title" class="screen">
+    <div class="screen-inner">
+      <h1 class="glitch" data-text="NOCLIP">NOCLIP</h1>
+      <p class="tagline">Tu as traversé le mauvais mur. Trouve la sortie.</p>
+      <button id="btn-start" class="big">▶ ENTRER</button>
+      <div id="level-select"></div>
+      <div class="slot" data-slot="title"></div>
+      <p class="controls">
+        <b>ZQSD / WASD</b> se déplacer · <b>Souris</b> regarder · <b>Maj</b> courir · <b>F</b> lampe
+        · <b>E</b> lire une note · <b>R</b> boire de l'eau d'amande · <b>M</b> son · <b>Échap</b> pause
+      </p>
+    </div>
+  </div>
+
+  <div id="pause" class="screen hidden">
+    <div class="screen-inner">
+      <h2>PAUSE</h2>
+      <button id="btn-resume" class="big">▶ REPRENDRE</button>
+      <div class="slot" data-slot="pause"></div>
+      <button id="btn-quit">Retour au menu</button>
+    </div>
+  </div>
+
+  <div id="dead" class="screen hidden">
+    <div class="screen-inner">
+      <h2 id="dead-title" class="red">SIGNAL PERDU</h2>
+      <p id="dead-text"></p>
+      <p id="dead-stats" class="stats"></p>
+      <button id="btn-retry" class="big">↻ RÉESSAYER CE NIVEAU</button>
+      <button id="btn-menu">Menu</button>
+    </div>
+  </div>
+
+  <div id="end" class="screen hidden">
+    <div class="screen-inner">
+      <h2>FIN DE LA CASSETTE</h2>
+      <p>Tu franchis la porte « SORTIE ? ». Une lumière blanche. Puis… un bourdonnement familier.<br>
+        Le papier peint est jaune. La moquette est humide.</p>
+      <p id="end-stats" class="stats"></p>
+      <button id="btn-again" class="big">↻ RECOMMENCER AU LEVEL 0</button>
+      <button id="btn-end-menu">Menu</button>
+    </div>
+  </div>
+
+  <div id="card" class="hidden">
+    <div id="card-code"></div>
+    <div id="card-name"></div>
+    <div id="card-intro"></div>
+  </div>
+
+  <div id="note" class="hidden">
+    <div class="paper">
+      <h3 id="note-title"></h3>
+      <p id="note-text"></p>
+      <small>[E] ou clic pour fermer</small>
+    </div>
+  </div>
+
+  <!-- Options (déplacées entre l'écran titre et la pause) -->
+  <div id="options">
+    <label>Sensibilité souris <input type="range" id="opt-sens" min="0.5" max="3" step="0.1" value="1"></label>
+    <label>Volume <input type="range" id="opt-vol" min="0" max="1" step="0.05" value="0.8"></label>
+    <label>Luminosité <input type="range" id="opt-bright" min="0.6" max="2" step="0.05" value="1"></label>
+    <label>Qualité <select id="opt-quality">
+      <option value="0.5">Basse</option>
+      <option value="0.75" selected>Moyenne</option>
+      <option value="1">Haute</option>
+    </select></label>
+    <label class="check"><input type="checkbox" id="opt-vhs" checked> Effet VHS</label>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
