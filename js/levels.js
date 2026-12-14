@@ -19,7 +19,7 @@ function disc(x, y, z, r) {
 const level0 = {
   id: 0,
   code: 'LEVEL 0',
-  nom: 'Le Lobby',
+  nom: 'The Lobby',
   intro: 'Moquette humide. Papier peint jaune. Le bourdonnement des néons ne s\'arrête jamais.',
   cell: 3.2,
   hauteur: 2.8,
@@ -38,7 +38,8 @@ const level0 = {
   pointLight: { color: 0xfff2cc, intensite: 1.6, distance: 8, nombre: 6 },
   lumieres: { pas: 1, absentes: 0.12, eteintes: 0.06, clignote: 0.05 },
   objets: { eau: 0.012, pile: 0.006, note: 0.012 },
-  sortie: { chance: 0.16, texte: 'EXIT', fond: '#0b3a16', encre: '#7dff95', cadre: 0x6b5d2e },
+  // Pas de porte au Level 0 : on en sort en « noclippant » à travers un mur instable.
+  sortie: { type: 'noclip', chance: 0.16 },
   entites: { max: 0 },
   santePerte: 0.05,
   surface: 'moquette',
@@ -80,7 +81,7 @@ const level1 = {
   id: 1,
   code: 'LEVEL 1',
   nom: 'Zone habitable',
-  intro: 'Un immense parking en béton. Des caisses, des flaques, et des lumières qui s\'éteignent par zones.',
+  intro: 'Un entrepôt de béton noyé de brume. Des caisses de ravitaillement, des flaques, et des coupures de courant.',
   cell: 4.2,
   hauteur: 4.2,
   murs: 0.22,
@@ -93,12 +94,12 @@ const level1 = {
   tileSol: 3,
   tilePlafond: 2,
   fond: 0x2b2d2e,
-  fog: { near: 3, far: 30 },
+  fog: { near: 1.5, far: 26 },
   hemi: { ciel: 0xd6e2ea, sol: 0x3a3a36, intensite: 0.22 },
   pointLight: { color: 0xe8f2ff, intensite: 3.2, distance: 11, nombre: 6 },
   lumieres: { pas: 1, absentes: 0.35, eteintes: 0.18, clignote: 0.1 },
   objets: { eau: 0.015, pile: 0.014, note: 0.01 },
-  sortie: { chance: 0.14, texte: 'ESCALIER', fond: '#0b3a16', encre: '#7dff95', cadre: 0x4a4a46 },
+  sortie: { chance: 0.14, texte: 'MAINTENANCE', fond: '#0b3a16', encre: '#7dff95', cadre: 0x4a4a46 },
   entites: { max: 1, intervalle: [35, 60], vitesse: 1.7 },
   santePerte: 0.09,
   surface: 'beton',
@@ -165,7 +166,7 @@ const level1 = {
 const level2 = {
   id: 2,
   code: 'LEVEL 2',
-  nom: 'Les tuyaux',
+  nom: 'Pipe Dreams',
   intro: 'Des couloirs de service étroits et brûlants. Les tuyaux sifflent. Quelque chose cogne au loin.',
   cell: 2.4,
   hauteur: 2.7,
@@ -268,7 +269,7 @@ const level3 = {
   pointLight: { color: 0xff3b2a, intensite: 3, distance: 9, nombre: 6 },
   lumieres: { pas: 2, absentes: 0.2, eteintes: 0.25, clignote: 0.2 },
   objets: { eau: 0.02, pile: 0.025, note: 0.014 },
-  sortie: { chance: 0.1, texte: 'SORTIE ?', fond: '#3a0606', encre: '#ff5a4a', cadre: 0x2a2220 },
+  sortie: { chance: 0.1, texte: 'ASCENSEUR', fond: '#3a0606', encre: '#ff5a4a', cadre: 0x2a2220 },
   entites: { max: 3, intervalle: [18, 35], vitesse: 2.5 },
   santePerte: 0.17,
   surface: 'carrelage',
@@ -327,4 +328,50 @@ const level3 = {
   },
 };
 
-export const LEVELS = [level0, level1, level2, level3];
+// ===========================================================================
+// LEVEL 4 — Bureaux abandonnés
+// ===========================================================================
+const level4 = {
+  ...level0,
+  id: 4,
+  code: 'LEVEL 4',
+  nom: 'Bureaux abandonnés',
+  intro: 'Des bureaux vides, silencieux, presque rassurants. De l\'eau d\'amande un peu partout.',
+  cell: 3.6,
+  hauteur: 3,
+  murs: 0.2,
+  portes: 0.55,
+  piliers: 0.15,
+  fond: 0x8d9294,
+  fog: { near: 6, far: 36 },
+  hemi: { ciel: 0xf2f6ff, sol: 0x55585c, intensite: 0.8 },
+  pointLight: { color: 0xf4f8ff, intensite: 1.6, distance: 9, nombre: 6 },
+  lumieres: { pas: 1, absentes: 0.15, eteintes: 0.04, clignote: 0.02 },
+  objets: { eau: 0.06, pile: 0.012, note: 0.012 },
+  sortie: { chance: 0.08, texte: 'SORTIE ?', fond: '#0b3a16', encre: '#7dff95', cadre: 0x55585c },
+  santePerte: 0.03,
+  ambiance: { hum: 0.5, hiss: 0.5, rumble: 0.15, gouttes: 0, metal: 0, electrique: 0, pas: 0.25 },
+
+  materials() {
+    return {
+      ...level0.materials(),
+      sol: tex(T.carpetLobby(), { color: 0x66707a }),
+      mur: col(0xbfc2bd),
+      pilier: col(0xa9ada8),
+      bureau: col(0x7a5a3c),
+      ecran: col(0x16181a),
+    };
+  },
+
+  decor(c) {
+    if (c.r >= 0.14) return;
+    const x = c.x0 + c.cs / 2;
+    const z = c.z0 + c.cs / 2;
+    c.add('bureau', box(x, 0.74, z, 1.4, 0.06, 0.7));
+    for (const dx of [-0.65, 0.65]) c.add('bureau', box(x + dx, 0.36, z, 0.05, 0.72, 0.65));
+    c.add('ecran', box(x, 1.02, z - 0.15, 0.5, 0.34, 0.05));
+    c.boxes.push({ minX: x - 0.7, maxX: x + 0.7, minZ: z - 0.35, maxZ: z + 0.35 });
+  },
+};
+
+export const LEVELS = [level0, level1, level2, level3, level4];

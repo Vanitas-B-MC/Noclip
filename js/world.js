@@ -261,6 +261,10 @@ export class World {
   // ------------------------------------------------------------ Sorties
   makeExitMaterials() {
     const s = this.level.sortie;
+    if (s.type === 'noclip') {
+      // copie légèrement « fausse » du papier peint
+      return { glitch: new THREE.MeshLambertMaterial({ map: this.mats.mur.map.clone(), emissive: 0x2a2408, side: THREE.DoubleSide }) };
+    }
     return {
       frame: new THREE.MeshLambertMaterial({ color: s.cadre }),
       void: new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }),
@@ -271,6 +275,14 @@ export class World {
   makeExit(x, z, rot) {
     const m = this.exitMats;
     const g = new THREE.Group();
+    if (this.level.sortie.type === 'noclip') {
+      const H = this.level.hauteur;
+      g.add(new THREE.Mesh(new THREE.PlaneGeometry(1.5, H), m.glitch));
+      g.children[0].position.y = H / 2;
+      g.position.set(x, 0, z);
+      g.rotation.y = rot;
+      return g;
+    }
     const frame = mergeGeometries([
       box(-0.68, 1.15, 0, 0.16, 2.3, 0.3),
       box(0.68, 1.15, 0, 0.16, 2.3, 0.3),
@@ -401,6 +413,9 @@ export class World {
     const n = Math.sin(time * 37.1) * Math.sin(time * 13.7 + 1.3);
     this.flickerOn = !(n > 1 - flickRate * 1.4);
     this.mats.lumFlick.color.copy(this.flickerOn ? this.mats.lumOn.color : this.mats.lumOff.color);
+    // le mur « noclip » tressaute par à-coups
+    const g = this.exitMats.glitch;
+    if (g) g.map.offset.set(Math.sin(time * 9) > 0.6 ? Math.random() * 0.15 : 0, Math.sin(time * 2.3) * 0.02);
     for (const ch of this.chunks.values()) {
       for (const it of ch.items) {
         if (it.kind !== 'note') {

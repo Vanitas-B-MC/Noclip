@@ -394,7 +394,7 @@ function play(dt) {
   flashlight.intensity = flashOn ? 7 * Math.PI * (battery < 15 && Math.random() < 0.08 ? 0.2 : 1) : 0;
 
   // Entités
-  const ent = entities.update(dt, player, flashOn);
+  const ent = entities.update(dt, player, flashOn, keys.has('ShiftLeft') || keys.has('ShiftRight'));
   nearestEntity = ent.count ? entities.list.reduce((a, e) => {
     const d = Math.hypot(e.sprite.position.x - player.pos.x, e.sprite.position.z - player.pos.z);
     return !a || d < a.dist ? { x: e.sprite.position.x, z: e.sprite.position.z, dist: d } : a;

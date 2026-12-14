@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { smilerTexture } from './textures.js';
 
 // Le "Souriant" : deux yeux et un sourire qui brillent dans le noir.
-// Il traverse les murs, approche quand on ne le regarde pas, et fuit la lampe torche.
+// Il est attiré par la lumière. Pour le faire reculer : lampe éteinte, le fixer, sans courir.
 
 let texture = null;
 
@@ -39,7 +39,7 @@ export class Entities {
   }
 
   // Renvoie { caught, nearest } — nearest = distance de l'entité la plus proche
-  update(dt, player, flashlightOn) {
+  update(dt, player, flashlightOn, running) {
     const cfg = this.config;
     let nearest = Infinity;
     let caught = false;
@@ -64,9 +64,11 @@ export class Entities {
       // Le joueur regarde-t-il dans sa direction ?
       const toE = new THREE.Vector3(p.x - player.pos.x, 0, p.z - player.pos.z).normalize();
       const facing = toE.x * fwd.x + toE.z * fwd.z; // 1 = en plein dans l'axe
-      const lit = flashlightOn && facing > 0.93 && dist < 15;
-
-      if (lit && e.state !== 'fuite') {
+      // Regard soutenu dans le noir, sans courir : il finit par se retirer
+      const staring = !flashlightOn && !running && facing > 0.85 && dist < 14;
+      e.stare = staring ? (e.stare || 0) + dt : Math.max(0, (e.stare || 0) - dt);
+      if (flashlightOn && dist < 18) e.state = 'chasse';
+      if (e.stare > 3 && e.state !== 'fuite') {
         e.state = 'fuite';
         e.flee = 1.4;
       }
@@ -83,7 +85,8 @@ export class Entities {
         if (e.state === 'guette' && (dist < 14 || e.t > 8)) e.state = 'chasse';
         if (e.state === 'chasse') {
           // plus rapide quand on lui tourne le dos
-          const speed = cfg.vitesse * (facing > 0.6 ? 0.45 : 1);
+          // la lumière l'excite ; le regarder dans le noir le freine
+          const speed = cfg.vitesse * (flashlightOn ? 1.35 : staring ? 0.2 : 1);
           p.x += (dx / dist) * speed * dt;
           p.z += (dz / dist) * speed * dt;
         }

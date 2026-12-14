@@ -20,20 +20,21 @@ Ou avec GitHub Pages : *Settings → Pages → Deploy from branch → main / roo
 
 | Niveau | Ambiance | Danger |
 |---|---|---|
-| **Level 0 — Le Lobby** | Papier peint jaune, moquette humide, néons qui bourdonnent | Aucune entité, juste la solitude |
-| **Level 1 — Zone habitable** | Parking en béton, piliers, caisses, flaques, zones sans lumière | 1 entité |
-| **Level 2 — Les tuyaux** | Couloirs de service étroits, tuyaux, lumière orange | 2 entités |
-| **Level 3 — Station électrique** | Briques, armoires électriques, lumière rouge d'urgence | 3 entités |
+| **Level 0 — The Lobby** | Papier peint jaune, moquette humide, néons | Aucune entité |
+| **Level 1 — Zone habitable** | Entrepôt de béton, brume, caisses | 1 entité |
+| **Level 2 — Pipe Dreams** | Tunnels de maintenance, tuyaux, chaleur | 2 entités |
+| **Level 3 — Station électrique** | Briques, armoires électriques | 3 entités |
+| **Level 4 — Bureaux abandonnés** | Bureaux vides, beaucoup d'eau d'amande | Aucune entité |
 
-Chaque niveau cache des sorties (panneaux `EXIT`, `ESCALIER`, `SERVICE`, `SORTIE ?`). Une petite **mélodie** se fait entendre quand une sortie est proche : écoute de quel côté elle vient.
+Au Level 0, on sort en traversant un **mur qui tremble** (noclip). Ailleurs, par des portes et un ascenseur. Une petite **mélodie** indique qu'une sortie est proche.
 
 ## Survivre
 
 - **Esprit** : la santé mentale baisse avec le temps, plus vite dans le noir et près d'une entité. À zéro, c'est fini. Quand elle baisse, l'image se déforme, ton cœur s'emballe et des murmures apparaissent.
 - **Eau d'amande** 💧 : la ramasser, puis **R** pour la boire (+35 d'esprit).
 - **Lampe torche** : **F**. La batterie se vide, les **piles** la rechargent.
-- **Le Souriant** : deux yeux et un sourire dans le noir. Il traverse les murs et avance plus vite quand tu lui tournes le dos. **Braque ta lampe sur lui** pour le faire fuir.
-- **Notes** : 17 notes laissées par d'autres errants, à lire avec **E**.
+- **Le Souriant** : attiré par la lumière. Éteins ta lampe, fixe-le sans courir pendant quelques secondes.
+- **Notes** : 20 notes laissées par d'autres errants, à lire avec **E**.
 
 ## Contrôles
 
@@ -66,7 +67,7 @@ Noclip/
 └── js/
     ├── main.js       # boucle, états (titre, jeu, pause, mort, fin), lumières, survie
     ├── world.js      # génération procédurale par chunks, collisions, objets, sorties
-    ├── levels.js     # définition des 4 niveaux (dimensions, lumières, décor, ambiance)
+    ├── levels.js     # définition des 5 niveaux (dimensions, lumières, décor, ambiance)
     ├── player.js     # contrôleur à la première personne, endurance, pas
     ├── entities.js   # le Souriant
     ├── audio.js      # ambiances et bruitages synthétisés
